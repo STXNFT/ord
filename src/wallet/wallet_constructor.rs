@@ -95,7 +95,10 @@ impl WalletConstructor {
         }
       }
 
-      if client.get_wallet_info()?.private_keys_enabled {
+      if client
+        .call::<WalletInfo>("getwalletinfo", &[])?
+        .private_keys_enabled
+      {
         Wallet::check_descriptors(
           &self.name,
           client
@@ -192,7 +195,10 @@ impl WalletConstructor {
         }
       }
 
-      if client.get_wallet_info()?.private_keys_enabled {
+      if client
+        .call::<WalletInfo>("getwalletinfo", &[])?
+        .private_keys_enabled
+      {
         Wallet::check_descriptors(
           &self.name,
           client

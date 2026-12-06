@@ -166,6 +166,23 @@ pub struct SimulateRawTransactionOptions {
   include_watchonly: bool,
 }
 
+// Minimal RPC result types. `bitcoincore-rpc` 0.19's structs require fields
+// that newer Bitcoin Core versions no longer return:
+// - `getwalletinfo` balance fields were removed in Core 30
+// - `bip125-replaceable` was removed from wallet RPCs in Core 32
+// Deserializing only the fields ord uses keeps it working on Core 28 through 32+.
+
+#[derive(Deserialize)]
+pub(crate) struct WalletInfo {
+  pub(crate) private_keys_enabled: bool,
+}
+
+#[derive(Deserialize)]
+pub(crate) struct WalletTransactionInfo {
+  pub(crate) confirmations: i32,
+  pub(crate) txid: Txid,
+}
+
 pub fn timestamp(seconds: u64) -> DateTime<Utc> {
   Utc
     .timestamp_opt(seconds.try_into().unwrap_or(i64::MAX), 0)

@@ -383,16 +383,19 @@ impl Wallet {
     Ok(
       if let Some(commit_tx) = self
         .bitcoin_client()
-        .get_transaction(&commit.compute_txid(), Some(true))
+        .call::<WalletTransactionInfo>(
+          "gettransaction",
+          &[serde_json::to_value(commit.compute_txid())?],
+        )
         .into_option()?
       {
-        let current_confirmations = u32::try_from(commit_tx.info.confirmations)?;
+        let current_confirmations = u32::try_from(commit_tx.confirmations)?;
         if self
           .bitcoin_client()
           .get_tx_out(&commit.compute_txid(), 0, Some(true))?
           .is_none()
         {
-          Maturity::CommitSpent(commit_tx.info.txid)
+          Maturity::CommitSpent(commit_tx.txid)
         } else if !self.is_above_minimum_at_height(rune)? {
           Maturity::BelowMinimumHeight(self.bitcoin_client().get_block_count()? + 1)
         } else if current_confirmations + 1 < u32::from(Runestone::COMMIT_CONFIRMATIONS) {

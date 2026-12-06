@@ -17,15 +17,13 @@ impl Transactions {
     let client = wallet.bitcoin_client();
 
     let mut output = Vec::new();
-    for tx in client.list_transactions(
-      None,
-      Some(self.limit.unwrap_or(u16::MAX).into()),
-      None,
-      None,
+    for tx in client.call::<Vec<WalletTransactionInfo>>(
+      "listtransactions",
+      &["*".into(), self.limit.unwrap_or(u16::MAX).into()],
     )? {
       output.push(Output {
-        transaction: tx.info.txid,
-        confirmations: tx.info.confirmations,
+        transaction: tx.txid,
+        confirmations: tx.confirmations,
       });
     }
 
